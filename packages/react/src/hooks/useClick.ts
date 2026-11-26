@@ -140,6 +140,8 @@ export function useClick(
 
         if (
           event.defaultPrevented ||
+          event.nativeEvent.isComposing ||
+          event.which === 229 ||
           !keyboardHandlers ||
           isButtonTarget(event)
         ) {

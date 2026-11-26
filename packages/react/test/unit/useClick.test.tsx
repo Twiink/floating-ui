@@ -213,6 +213,28 @@ describe('`stickIfOpen` prop', async () => {
 });
 
 describe('non-buttons', () => {
+  test.each([
+    [false, {isComposing: true}],
+    [true, {isComposing: true}],
+    [false, {keyCode: 229}],
+    [true, {keyCode: 229}],
+  ])(
+    'preserves open=%s when Enter confirms IME input (%o)',
+    (initialOpen, eventProps) => {
+      render(<App typeable initialOpen={initialOpen} />);
+      const input = screen.getByTestId('reference');
+
+      fireEvent.compositionStart(input);
+      fireEvent.keyDown(input, {key: 'Enter', ...eventProps});
+
+      expect(Boolean(screen.queryByRole('tooltip'))).toBe(initialOpen);
+      fireEvent.compositionEnd(input);
+      fireEvent.keyDown(input, {key: 'Enter'});
+      expect(Boolean(screen.queryByRole('tooltip'))).toBe(!initialOpen);
+      cleanup();
+    },
+  );
+
   test('adds Enter keydown', () => {
     render(<App referenceElement="div" />);
 
